@@ -28,6 +28,18 @@ decypharr:
   icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/decypharr.png
   group: downloads
 
+discord:  # Discord-compatible webhooks (/hook/discord?instance=<app>)
+  emoji: "💬"
+  tag: speech_balloon
+  icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/discord.png
+  instances:
+    packet-slapper:
+      name: Packet Slapper
+      emoji: "📶"
+      tag: signal_strength
+      icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/dispatcharr.png
+      group: iptv
+
 dispatcharr:
   emoji: "📡"
   tag: satellite

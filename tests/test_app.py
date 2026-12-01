@@ -240,6 +240,20 @@ class AppTest(unittest.TestCase):
         m = decrypt(self.bark.requests[-1][2])
         self.assertEqual((m["title"], m["group"], m["level"]), ("🔐 iptv · admin", "system", "timeSensitive"))
 
+    def test_discord_packet_slapper(self):
+        alert = {"embeds": [{"title": "⚠ Packet Slapper speedtest", "color": 0xF39C12,
+                             "description": "⚠ Download 48 Mbps is below 100 Mbps",
+                             "fields": [{"name": "⬇ Download", "value": "**48** Mbps", "inline": True}]}]}
+        r = self.post(self.app(), "/hook/discord", alert, {"instance": "packet-slapper"})
+        self.assertEqual(r.status, 200)
+        m = decrypt(self.bark.requests[-1][2])
+        self.assertEqual((m["title"], m["subtitle"], m["group"], m["level"]),
+                         ("⚠️ Packet Slapper · Packet Slapper speedtest", "Alert", "iptv", "timeSensitive"))
+        self.assertEqual(m["body"], "⚠ Download 48 Mbps is below 100 Mbps\n⬇ Download 48 Mbps")
+        self.post(self.app(), "/hook/discord", {"embeds": [{"title": "✅ Packet Slapper speedtest", "color": 0x2ECC71}]},
+                  {"instance": "packet-slapper"})
+        self.assertEqual(decrypt(self.bark.requests[-1][2])["level"], "active")
+
     def test_notify_always_200(self):
         self.bark.statuses = [500, 500, 500, 500]
         r = self.post(self.app(NTFY_SERVER=""), "/notify", b"{broken")

@@ -155,6 +155,14 @@ For exact events, give every event the same template and change only the first l
 ```
 Errors and security events are kind `health` (group `system`, like *arr health); playback goes to `iptv`.
 
+**Discord-only apps (Packet Slapper, …)** — use `http://push:8099/hook/discord?instance=<app>&token=…` as the
+Discord webhook URL. The relay reads `content` and the first embed (title, description, fields, footer, link).
+The level follows the post's status: ❌/🚨 or a red embed → failure (timeSensitive), ⚠️ or amber → warning
+(timeSensitive), ✅ or green → success (active), anything else info (passive); "test message" posts are `test`.
+`apps.yaml` has an entry for `instance=packet-slapper` (group `iptv`). Packet Slapper only posts to `https://`
+URLs upstream; the dvoin3scu fork also accepts `http://` to LAN hosts, and Dispatcharr behind the IPTV VPN
+needs the LAN address (`http://192.168.1.10:8099/...`). Use its **Embed** style and **Only alerts and recoveries**.
+
 **Apprise-only apps (Speedtest Tracker, …)** — point the Apprise API URL at
 `http://push:8099/notify/<name>?token=…` and use a notification URL that names the level, e.g. `bark://timeSensitive`.
 

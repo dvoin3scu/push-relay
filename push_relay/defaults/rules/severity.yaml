@@ -56,6 +56,13 @@ events:
   warning: high
   failure: high
 
+  # Discord-compatible posts: action from the status emoji or embed colour
+  # (Packet Slapper: every result is info, an alert warning, a recovery success, a failed test failure)
+  discord.info: low
+  discord.success: normal
+  discord.warning: high
+  discord.failure: high
+
   # Dispatcharr: playback is passive; errors and security events break through Focus
   dispatcharr.channel_start: low
   dispatcharr.channel_stop: low

@@ -117,3 +117,55 @@ class DispatcharrTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DiscordTest(unittest.TestCase):
+    CTX = Context(instance="packet-slapper", source="discord")
+
+    def parse(self, payload):
+        return SOURCES["discord"].parse(payload, self.CTX)
+
+    def test_alert_embed(self):
+        e = self.parse({"embeds": [{
+            "title": "⚠ Packet Slapper speedtest", "color": 0xF39C12,
+            "description": "⚠ Download **48 Mbps** is below 100 Mbps",
+            "url": "https://www.speedtest.net/result/c/abc",
+            "fields": [
+                {"name": "⬇ Download", "value": "**48** Mbps", "inline": True},
+                {"name": "⏱ Ping", "value": "**9** ms", "inline": True},
+                {"name": "📍 Server", "value": "MEO · Lisbon, Portugal\nspeedtest.example", "inline": False},
+            ],
+            "footer": {"text": "2026-12-01 05:00 WET"},
+        }]})
+        self.assertEqual((e.action, e.label, e.emoji, e.headline), ("warning", "Alert", "⚠️", "Packet Slapper speedtest"))
+        self.assertEqual(e.instance, "packet-slapper")
+        self.assertEqual(e.details, [
+            "⚠ Download 48 Mbps is below 100 Mbps",
+            "⬇ Download 48 Mbps · ⏱ Ping 9 ms",
+            "📍 Server: MEO · Lisbon, Portugal · speedtest.example",
+            "2026-12-01 05:00 WET",
+        ])
+        self.assertEqual(e.url, "https://www.speedtest.net/result/c/abc")
+
+    def test_status_from_emoji_and_colour(self):
+        self.assertEqual(self.parse({"embeds": [{"title": "✅ Packet Slapper speedtest"}]}).action, "success")
+        self.assertEqual(self.parse({"embeds": [{"title": "❌ Speedtest failed", "description": "timeout"}]}).action, "failure")
+        self.assertEqual(self.parse({"embeds": [{"title": "VPN", "color": 0xE74C3C}]}).action, "failure")
+        self.assertEqual(self.parse({"embeds": [{"title": "Packet Slapper speedtest", "color": 0x2ECC71}]}).action, "success")
+        self.assertEqual(self.parse({"embeds": [{"title": "Servers", "color": 0x3498DB}]}).action, "info")
+
+    def test_test_message(self):
+        e = self.parse({"embeds": [{"title": "✅ Packet Slapper", "description": "Test message: your webhook works."}]})
+        self.assertEqual((e.action, e.headline), ("test", "Packet Slapper"))
+        e = self.parse({"content": "✅ Packet Slapper: test message."})
+        self.assertEqual(e.action, "test")
+
+    def test_plain_content(self):
+        e = self.parse({"content": "⚠ Download 48 Mbps is below 100 Mbps\n**Packet Slapper speedtest**\n> Download: `48 Mbps`\n> Ping: `9 ms`"})
+        self.assertEqual((e.action, e.headline), ("warning", "Packet Slapper speedtest"))
+        self.assertEqual(e.details, ["⚠ Download 48 Mbps is below 100 Mbps", "Download: 48 Mbps", "Ping: 9 ms"])
+
+    def test_http_link_dropped_and_empty_rejected(self):
+        self.assertEqual(self.parse({"embeds": [{"title": "x", "url": "http://insecure"}]}).url, "")
+        with self.assertRaises(PayloadError):
+            self.parse({"username": "bot"})
